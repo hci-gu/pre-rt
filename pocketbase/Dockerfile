@@ -10,8 +10,9 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/a
     && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/resources ./cmd/resources \
     && CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/testquestionnaires ./cmd/testquestionnaires
 
-FROM alpine:3.21
-RUN apk add --no-cache ca-certificates tzdata \
+FROM python:3.12-slim-bookworm
+COPY pocketbase/internal/answerexport/requirements.txt /tmp/export-requirements.txt
+RUN pip install --no-cache-dir --only-binary=:all: -r /tmp/export-requirements.txt \
     && mkdir -p /pb/pb_data && chgrp -R 0 /pb && chmod -R g=u /pb
 WORKDIR /pb
 COPY --from=build /out/app /out/resources /out/testquestionnaires /pb/

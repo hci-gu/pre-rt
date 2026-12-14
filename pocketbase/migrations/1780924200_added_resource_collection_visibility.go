@@ -1,6 +1,7 @@
 package migrations
 
 import (
+	"fmt"
 	"github.com/pocketbase/pocketbase/core"
 	m "github.com/pocketbase/pocketbase/migrations"
 )
@@ -12,6 +13,12 @@ func init() {
 			return err
 		}
 
+		if existing := resourceCollection.Fields.GetByName("visible_on_questions_and_answers"); existing != nil {
+			if _, ok := existing.(*core.BoolField); !ok {
+				return fmt.Errorf("resourceCollection.visible_on_questions_and_answers must be a bool field")
+			}
+			return nil
+		}
 		if err := resourceCollection.Fields.AddMarshaledJSONAt(3, []byte(`{
 			"hidden": false,
 			"id": "bool1780924200",

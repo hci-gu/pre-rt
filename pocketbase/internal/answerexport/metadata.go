@@ -2,17 +2,23 @@ package answerexport
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/csv"
 	"strconv"
 	"strings"
 
 	"github.com/pocketbase/pocketbase/core"
+	"golang.org/x/net/html"
 )
 
 type QuestionInfo struct {
-	Name    string
-	Type    string
-	Options []string
+	Name       string
+	Type       string
+	Options    []string
+	Followup   []string
+	Dependency string
+	Condition  any
+	OptionSet  string
 }
 
 func MissingAnswer(value any) bool {
@@ -40,7 +46,7 @@ func ResolveInfo(key string, questions map[string]QuestionInfo, questionnaires m
 		if index, err := strconv.Atoi(parts[len(parts)-1]); err == nil {
 			parent := ResolveInfo(strings.Join(parts[:len(parts)-1], "_"), questions, questionnaires)
 			if index >= 0 && index < len(parent.Options) {
-				return QuestionInfo{Name: parent.Name + " — " + parent.Options[index] + " — Följdsvar", Type: "singleChoice"}
+				return QuestionInfo{Name: parent.Name + " — " + parent.Options[index] + " — Följdsvar", Type: "singleChoice", Options: parent.Followup, OptionSet: parent.OptionSet + "_followup", Dependency: strings.Join(parts[:len(parts)-1], "_"), Condition: parent.Options[index]}
 			}
 		}
 		if len(parts) == 2 {
@@ -109,4 +115,23 @@ func WriteParticipants(writer *zip.Writer, participants []*core.Record) error {
 	}
 	csvWriter.Flush()
 	return csvWriter.Error()
+}
+
+func stripHTML(input string) string {
+	doc, err := html.Parse(strings.NewReader(input))
+	if err != nil {
+		return input // fallback to the original string if parsing fails
+	}
+	var buf bytes.Buffer
+	var f func(*html.Node)
+	f = func(n *html.Node) {
+		if n.Type == html.TextNode {
+			buf.WriteString(n.Data)
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			f(c)
+		}
+	}
+	f(doc)
+	return html.UnescapeString(buf.String())
 }

@@ -1,0 +1,323 @@
+{
+  "version": 2,
+  "forms": {
+    "355082bf942bf57": "followup_3m",
+    "5u3cydwh92re50o": "pcl5",
+    "6vc0a2dmcl2xmkc": "test_form",
+    "muyb28eqa5xq39k": "initial",
+    "p8ow7xj8h4uuv43": "treatment_end",
+    "sdzkpd49ndccf5b": "daily",
+    "u6917wm639q1d01": "baseline"
+  },
+  "variables": {
+    "de68a85e4c2fcd0": "general",
+    "f9612d4e14bd6e3": "treatment_completed",
+    "e4a834279b3a03c": "diagnosis",
+    "40bca7694146e32": "brachytherapy",
+    "fa0117a91fceba0": "chemotherapy",
+    "35597efac8503e8": "cancer_surgery",
+    "a5a698905418488": "smoking",
+    "04c172d904daf33": "sexuality",
+    "2eeb08378d6382e": "menopause",
+    "8212e88c4386902": "local_estrogen",
+    "abc0bd0167676bf": "gel_use",
+    "79fc5f8e9abb56a": "gel_other",
+    "6dac47df1eea19f": "discomfort",
+    "d724e37b9f292a8": "dilator_size",
+    "5d41294272d74fc": "dilator_mark",
+    "0b37df347ddd09d": "length_importance",
+    "b4b53180b7828b5": "function_importance",
+    "03f155923db87c1": "comment",
+    "yk0osj2389ut13y": "intro",
+    "h69f54z1tcn5772": "event",
+    "a547a815bheg8l6": "event_time",
+    "sqw12763lr6l293": "life_threat",
+    "bshdzo1r9zckqxj": "exposure",
+    "4q7l47uu649pb99": "exposure_other",
+    "73f9k2gk7ywnq76": "cause",
+    "i235kaza3489msm": "pcl_item_01",
+    "ct90px8re365dz4": "pcl_item_02",
+    "4531b9z9zqj3165": "pcl_item_03",
+    "wrd72il6h48yhwd": "pcl_item_04",
+    "36c01493az497z4": "pcl_item_05",
+    "0wp7ipmeu60y824": "pcl_item_06",
+    "x8ley173dg265w5": "pcl_item_07",
+    "90jqh7bssqsm973": "pcl_item_08",
+    "zxe6mf0xt5032p7": "pcl_item_09",
+    "7634x05i795x675": "pcl_item_10",
+    "96758dpiuvpf35o": "pcl_item_11",
+    "t5rd35xsh65cy3g": "pcl_item_12",
+    "89q0y1yxa03c1u2": "pcl_item_13",
+    "7rd688umot92uqc": "pcl_item_14",
+    "opj999bkg9x37cm": "pcl_item_15",
+    "3f6jp460p9r1jwn": "pcl_item_16",
+    "j68fxy6j684m58t": "pcl_item_17",
+    "i29z7v6994xr4ci": "pcl_item_18",
+    "9a47m7l4iik41p2": "pcl_item_19",
+    "q7nq4uo61zyj441": "pcl_item_20",
+    "9ecl9c22y6hw843": "end_section",
+    "v3pcgtlpz9w3oh1": "radiotherapy",
+    "lf5ya5abfuyb5uo": "dilator_use",
+    "nf6qa6a9wr8ktgi": "advised_against_use",
+    "mnp346hxbzcvy48": "dilator_size",
+    "1ztexj9r49nliqc": "dilator_length_cm",
+    "yeea9whxqv2c1kq": "discomfort",
+    "35loke6slz37910": "bleeding",
+    "z39l2ubdri1evdx": "pain_during_use",
+    "jzzot4gxpb1pppa": "fear_discomfort",
+    "vxhvj3xhwuj9gmx": "fear_pain",
+    "xxye1so1puvkwqd": "comment",
+    "c2xmobhywcotlrq": "age",
+    "56s8hf60fcz97w6": "height",
+    "zlay0n666s5d1r3": "weight",
+    "wv7jj2rmonqy566": "civil_status",
+    "2ptfrdm7ozxzpqr": "occupation",
+    "85ack5vmi4faxsa": "residence",
+    "bceir2r9ev20kwq": "smoking",
+    "2vidwrkxpgbnwx1": "snuff",
+    "0w5mv0m4k00ozqi": "womens_health",
+    "3q6ucwu86voi6q9": "gyn_disease",
+    "m8nvwfn3jnm0gc1": "gyn_other",
+    "iusye568rmxlfoj": "childbirth",
+    "6gvveeo8k3a522b": "episiotomy",
+    "bqtwmtkhke46pyz": "perineal_tear",
+    "9jhkenowkkqlkgm": "sphincter_injury",
+    "9j3d96m4o2xf4p7": "menopause",
+    "8ahme1mkgunly1y": "oral_hormones",
+    "dfz5iu5fwp1q3k9": "hormone_patch",
+    "jo1fsumwfm21rmf": "local_estrogen",
+    "yz733oqw1e7xw15": "dilator_tried",
+    "4zm0554c878e4ch": "dilator_size",
+    "q1dj4c71z068awf": "dilator_length_cm",
+    "vlj8wg2offs828e": "dilator_comment",
+    "c0y2ie8d9vo4aro": "sexuality",
+    "o4va2co2m0f30zz": "vaginal_sex",
+    "b1y01dne3lqtvdm": "sex_frequency",
+    "nirt0w1z038n1et": "orgasm_frequency",
+    "bhob0el056a5m2t": "superficial_pain",
+    "wduofcem3n7ux9w": "burning_pain",
+    "7yuf0dp61p770p6": "deep_pain",
+    "lpw80087l5wfeed": "sex_satisfaction",
+    "wn0wqv9hl0erwra": "sex_importance",
+    "osu8yeqjvw00nzs": "partner_sex_importance",
+    "6kx2ng33xjjrm8f": "sex_comment",
+    "kujwudwaahabsiz": "violence",
+    "w60agvus8oz07k8": "threats",
+    "p8s9voy70rj7orm": "physical_violence",
+    "0q1t26jlxp5bzc3": "sexual_coercion",
+    "qc49b461i708p6c": "other_violence",
+    "k2ixx8997t8bxf2": "witnessed_violence",
+    "phsclj2eksh3qse": "perpetrator",
+    "fjkqkrffjmulav7": "exposure_period",
+    "242u8ha0yn8m06d": "last_treatment_date",
+    "9uph11w7qzq3unr": "pain_scale",
+    "nqsm7xx1fx1ka94": "test_response",
+    "o8tp9g7glebm2v5": "test_response_other",
+    "rinz2do0dbnkipp": "test_choice"
+  },
+  "codes": {
+    "44ac780be301258": {
+      "Livmodercancer (Corpuscancer)": 1,
+      "Livmoderhalscancer (Cervixcancer)": 2,
+      "Analcancer": 3
+    },
+    "a268e0ae5c600ba": {
+      "Nej": 0,
+      "Ja, några gånger i veckan": 3,
+      "Ja, färre än 10 cigaretter per dag": 4,
+      "Ja, 11 cigaretter per dag eller fler": 5
+    },
+    "703b47b625050f0": {
+      "Inte aktuellt, jag hade kommit in i menopaus före strålbehandlingen": 1,
+      "Nej, jag har fortfarande regelbunden menstruation": 2,
+      "Ja, jag har kommit in i menopaus under strålbehandlingen": 3
+    },
+    "0de15d321e10aa9": {
+      "Nej": 0,
+      "Ja": 1,
+      "Ja, annan, nämligen:": 4
+    },
+    "2cf1e0e54342621": {
+      "Inte aktuellt, jag har inte använt vaginalstav": 2,
+      "Nej": 0,
+      "Ja, lite": 4,
+      "Ja, måttligt": 5,
+      "Ja, mycket": 6
+    },
+    "586d33f67ccdf00": {
+      "Inte aktuellt, jag har inte använt vaginalstav": 1,
+      "Det är inte möjligt att föra in någon vaginalstav": 2,
+      "Den mindre staven": 3,
+      "Den mellanstora staven": 4,
+      "Den större staven": 5
+    },
+    "a9a77871e4085fe": {
+      "Inte aktuellt, jag har inte använt vaginalstav": 1,
+      "Det är inte möjligt att föra in någon vaginalstav": 2,
+      "2": 3,
+      "4": 4,
+      "6": 5,
+      "8": 6
+    },
+    "0maf4u9z2519csi": {
+      "Nej, jag har aldrig rökt": 1,
+      "Ja, jag röker": 2,
+      "Jag har rökt tidigare, men slutat vid {AMOUNT} års ålder": 3
+    },
+    "30slb01eltdc5kw": {
+      "Gift/sammanboende": 1,
+      "Änka/änkeman": 2,
+      "Ensamboende med partner, \"särbo\"": 3,
+      "Ensamboende utan fast partner": 4
+    },
+    "6jgm849vh2l7084": {
+      "Det hände mig": 1,
+      "Jag bevittnade det": 2,
+      "Jag fick veta att det hände en nära släkting eller nära vän": 3,
+      "Jag har upprepade gånger exponerats för saker som rörde detta som en del av mitt arbete\n (exempelvis ambulanspersonal, polis, militär personal eller annan insatspersonal)": 4,
+      "Annat": 5
+    },
+    "6w7qqbtusy0j1j9": {
+      "Mindre": 1,
+      "Mellan": 2,
+      "Stor": 3
+    },
+    "alswljcjki85nf6": {
+      "Nej": 0,
+      "Ja, lichen sclerosus (hudsjukdom i underlivet)": 3,
+      "Ja, vaginism (slidkramp)": 4,
+      "Ja, vulvodyni (smärta i underlivet)": 5,
+      "Ja, prolaps (framfall)": 6,
+      "Annat": 7
+    },
+    "cqrgdkg3sqf10ki": {
+      "Studerande": 1,
+      "Arbetssökande": 2,
+      "Förvärvsarbetande": 3,
+      "Icke förvärvsarbetande, hemarbetande": 4,
+      "Sjukskriven": 5,
+      "Sjukpensionär": 6,
+      "Ålderspensionär/avtalspensionär": 7
+    },
+    "k596yiqdtsp76c7": {
+      "Ja": 1,
+      "Nej": 0,
+      "Ej provat": 4
+    },
+    "ko7gg7al0x19gki": {
+      "2cm": 1,
+      "4cm": 2,
+      "6cm": 3,
+      "8cm": 4,
+      "10cm": 5
+    },
+    "ktmxewvswsgpkh6": {
+      "Inte alls viktigt": 1,
+      "Lite viktigt": 2,
+      "Måttligt viktigt": 3,
+      "Mycket viktigt": 4
+    },
+    "kwx9npxagwy67ru": {
+      "Inte aktuellt, jag har inte haft sex med partner de senaste 10 åren": 1,
+      "Nej, aldrig": 2,
+      "Ja, vid färre än hälften av tillfällena som jag har haft sex": 3,
+      "Ja, ungefär hälften av tillfällena som jag har haft sex": 4,
+      "Ja, vid fler än hälften av tillfällena som jag har haft sex": 5,
+      "Ja, vid varje tillfälle som jag har haft sex": 6
+    },
+    "l21p53266rwhvh0": {
+      "Olyckshändelse eller våld": 1,
+      "Naturliga orsaker": 2,
+      "Inte aktuellt (händelsen innebar inte att en nära släkting eller nära vän dog)": 3
+    },
+    "mmsgnaah98vpicg": {
+      "Aldrig": 1,
+      "Några gånger": 2,
+      "1-2 gånger per månad": 3,
+      "3-4 gånger per månad": 4,
+      "1-2 gånger per vecka": 5,
+      "Fler är 2 gånger per vecka": 6
+    },
+    "ojqramgdgp7jf0w": {
+      "Nuvarande Partner": 1,
+      "Tidigare Partner": 2,
+      "Förälder/styvförälder": 3,
+      "Syskon": 4,
+      "Släkting (förutom syskon/förälder)": 5,
+      "Annan närstående person": 6
+    },
+    "okqwcnxk93xv39o": {
+      "Nej, jag har aldrig snusat": 1,
+      "Ja, jag snusar": 2,
+      "Jag har snusat tidigare, men slutat": 3
+    },
+    "p124eiu3ah1nfil": {
+      "Nej, aldrig": 1,
+      "Någon enstaka gång": 2,
+      "Några gånger": 3,
+      "Nästan varje gång": 4,
+      "Varje gång": 5
+    },
+    "sued2qb1xyhkfkv": {
+      "På landet (enstaka grannhus)": 1,
+      "I mindre ort, mindre stad eller mellanstor stad": 2,
+      "I en stor stad": 3
+    },
+    "ui5z16j7b4rl6c5": {
+      "Inte alls nöjd": 1,
+      "Lite nöjd": 2,
+      "Måttligt nöjd": 3,
+      "Mycket nöjd": 4
+    },
+    "wlk7cgeqxv5lr8l": {
+      "Nej": 0,
+      "Ja, jag har fött {AMOUNT} barn vaginalt": 3,
+      "Ja, jag har fött {AMOUNT} med kejsarsnitt": 4
+    },
+    "wt4iu415y6bgqwa": {
+      "Ja": 1,
+      "Nej": 0
+    },
+    "yjetcsmu00xc2pi": {
+      "0 - Inte alls": 0,
+      "1 - Lite grann": 1,
+      "2 - Måttligt": 2,
+      "3 - Ganska mycket": 3,
+      "4 - Extremt": 4
+    },
+    "zbwduuzw9ag8sdp": {
+      "Nej": 0,
+      "Ja, vid en förlossning": 3,
+      "Ja, vid flera förlossningar": 4
+    },
+    "zxltoyr8ji87m50": {
+      "Under senaste året": 1,
+      "Tidigare i vuxenlivet": 2,
+      "Som barn (yngre än 18 år)": 3
+    },
+    "zxltoyr8ji87m50_followup": {
+      "Vid ett tillfälle": 1,
+      "Vid upprepade tillfällen": 2
+    }
+  },
+  "option_names": {
+    "wlk7cgeqxv5lr8l": {
+      "Nej": "none",
+      "Ja, jag har fött {AMOUNT} barn vaginalt": "vaginal",
+      "Ja, jag har fött {AMOUNT} med kejsarsnitt": "cesarean"
+    },
+    "ojqramgdgp7jf0w": {
+      "Nuvarande Partner": "partner",
+      "Tidigare Partner": "former_partner",
+      "Förälder/styvförälder": "parent",
+      "Syskon": "sibling",
+      "Släkting (förutom syskon/förälder)": "relative",
+      "Annan närstående person": "other"
+    },
+    "zxltoyr8ji87m50": {
+      "Under senaste året": "last_year",
+      "Tidigare i vuxenlivet": "adult",
+      "Som barn (yngre än 18 år)": "childhood"
+    }
+  }
+}

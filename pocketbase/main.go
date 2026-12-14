@@ -1,10 +1,6 @@
 package main
 
 import (
-	"archive/zip"
-	"bytes"
-	"encoding/csv"
-	"encoding/json"
 	"fmt"
 	"log"
 	"myapp/internal/answerexport"
@@ -14,7 +10,6 @@ import (
 	_ "myapp/migrations"
 	"os"
 	"regexp"
-	"sort"
 	"strings"
 	"time"
 
@@ -26,7 +21,6 @@ import (
 	"github.com/pocketbase/pocketbase/tools/cron"
 	"github.com/pocketbase/pocketbase/tools/security"
 	"github.com/pocketbase/pocketbase/tools/types"
-	"golang.org/x/net/html"
 )
 
 func isDevEnv() bool {
@@ -154,37 +148,6 @@ func resetTestLoginUser(app core.App, userID string, treatmentStart time.Time, d
 	})
 
 	return deletedAnswers, err
-}
-
-func stripHTML(input string) string {
-	doc, err := html.Parse(strings.NewReader(input))
-	if err != nil {
-		return input // fallback to the original string if parsing fails
-	}
-	var buf bytes.Buffer
-	var f func(*html.Node)
-	f = func(n *html.Node) {
-		if n.Type == html.TextNode {
-			buf.WriteString(n.Data)
-		}
-		for c := n.FirstChild; c != nil; c = c.NextSibling {
-			f(c)
-		}
-	}
-	f(doc)
-	return html.UnescapeString(buf.String())
-}
-
-var placeholderRe = regexp.MustCompile(`\{\w+\}`)
-
-func compareOptionValues(str1, str2 string) bool {
-	if str1 == "" || str2 == "" {
-		return false
-	}
-	normalize := func(s string) string {
-		return placeholderRe.ReplaceAllString(s, "{PLACEHOLDER}")
-	}
-	return normalize(str1) == normalize(str2)
 }
 
 func createOtp(app core.App, user *core.Record) (*core.Record, error) {
@@ -451,299 +414,7 @@ func main() {
 		se.Router.Bind(apis.Gzip())
 		se.Router.PUT("/treatment-end", studysettings.HandleTreatmentEnd).Bind(apis.RequireAuth("users"))
 
-		se.Router.GET("/data-export/{id}", func(e *core.RequestEvent) error {
-			// if !e.HasSuperuserAuth() {
-			// 	return apis.NewUnauthorizedError("Unauthorized", nil)
-			// }
-
-			exportRecord, err := app.FindRecordById("exports", e.Request.PathValue("id"))
-			if err != nil {
-				return apis.NewNotFoundError("Export not found", nil)
-			}
-			// delete export record
-			defer app.Delete(exportRecord)
-
-			// Fetch all answers records.
-			answers, err := app.FindRecordsByFilter("answers", "", "", 0, 0, nil)
-			if err != nil {
-				return err
-			}
-			// Group answers by questionnaire id; if empty, use "unknown".
-			groupedAnswers := make(map[string][]*core.Record)
-			for _, answer := range answers {
-				qid := answer.GetString("questionnaire")
-				if qid == "" {
-					qid = "unknown"
-				}
-				groupedAnswers[qid] = append(groupedAnswers[qid], answer)
-			}
-
-			// Fetch all questionnaires.
-			questionnaireRecs, err := app.FindRecordsByFilter("questionnaires", "", "", 0, 0, nil)
-			if err != nil {
-				return err
-			}
-			questionnairesMap := make(map[string]*core.Record)
-			for _, q := range questionnaireRecs {
-				questionnairesMap[q.Id] = q
-			}
-
-			// Fetch all questions.
-			questionRecs, err := app.FindRecordsByFilter("questions", "", "", 0, 0, nil)
-			if err != nil {
-				return err
-			}
-			// Build mapping for question details.
-			questionInfoMap := make(map[string]answerexport.QuestionInfo)
-			// (Assume questionOptions have been fetched and processed similarly elsewhere.)
-			questionOptionsCache := make(map[string][]string)
-			for _, qRec := range questionRecs {
-				qi := answerexport.QuestionInfo{
-					Name: stripHTML(qRec.GetString("text")),
-					Type: qRec.GetString("type"),
-				}
-				if qi.Type == "multipleChoice" || qi.Type == "singleChoice" {
-					optionsID := qRec.GetString("options")
-					if optionsID != "" {
-						if opts, ok := questionOptionsCache[optionsID]; ok {
-							qi.Options = opts
-						} else {
-							qOptRec, err := app.FindRecordById("questionOptions", optionsID)
-							if err == nil && qOptRec != nil {
-								rawOpts := qOptRec.Get("value")
-								var opts []string
-								// rawOpts is of type types.JSONRaw. Convert accordingly.
-								if raw, ok := rawOpts.(types.JSONRaw); ok {
-									if err := json.Unmarshal(raw, &opts); err != nil {
-										log.Println("Failed to unmarshal options:", err)
-									} else {
-										qi.Options = opts
-										questionOptionsCache[optionsID] = opts
-									}
-								} else {
-									log.Println("rawOpts is not types.JSONRaw")
-								}
-							}
-						}
-					}
-				}
-				questionInfoMap[qRec.Id] = qi
-			}
-
-			questionnaireNames := make(map[string]string)
-			for id, record := range questionnairesMap {
-				questionnaireNames[id] = record.GetString("name")
-			}
-
-			var buf bytes.Buffer
-			zipWriter := zip.NewWriter(&buf)
-			participants, err := app.FindRecordsByFilter("users", "", "id", 0, 0, nil)
-			if err != nil {
-				return err
-			}
-			if err := answerexport.WriteParticipants(zipWriter, participants); err != nil {
-				return err
-			}
-
-			// Process each questionnaire group.
-			for qid, recs := range groupedAnswers {
-				baseHeaders := []string{"id", "user", "started", "date", "created", "updated"}
-				var questionIDs []string
-				// If questionnaire exists, use its "questions" field (assumed to be []string).
-				if qid != "unknown" {
-					if qRec, ok := questionnairesMap[qid]; ok {
-						if qs, ok := qRec.Get("questions").([]string); ok {
-							questionIDs = qs
-						}
-					}
-				}
-				questionIDs = answerexport.QuestionKeys(questionIDs, recs)
-				for _, key := range questionIDs {
-					if _, exists := questionInfoMap[key]; exists {
-						continue
-					}
-					questionInfoMap[key] = answerexport.ResolveInfo(key, questionInfoMap, questionnaireNames)
-				}
-
-				// Expand columns: for multipleChoice questions, create a column per option.
-				expandedIDHeaders := []string{}
-				expandedHumanHeaders := []string{}
-				for _, qKey := range questionIDs {
-					if qi, ok := questionInfoMap[qKey]; ok && qi.Type == "multipleChoice" && len(qi.Options) > 0 {
-						for _, opt := range qi.Options {
-							expandedIDHeaders = append(expandedIDHeaders, qKey+"_"+opt)
-							expandedHumanHeaders = append(expandedHumanHeaders, qi.Name+" - "+opt)
-						}
-					} else {
-						expandedIDHeaders = append(expandedIDHeaders, qKey)
-						if qi, ok := questionInfoMap[qKey]; ok {
-							expandedHumanHeaders = append(expandedHumanHeaders, qi.Name)
-						} else {
-							expandedHumanHeaders = append(expandedHumanHeaders, qKey)
-						}
-					}
-				}
-				idHeaders := append(baseHeaders, expandedIDHeaders...)
-				humanHeaders := answerexport.UniqueHeaders(append(baseHeaders, expandedHumanHeaders...), idHeaders)
-
-				questionnaireName := qid
-				if qRec, ok := questionnairesMap[qid]; ok {
-					questionnaireName = qRec.GetString("name")
-					questionnaireName = strings.ReplaceAll(strings.ToLower(questionnaireName), " ", "_")
-				}
-				idFileName := fmt.Sprintf("%s_ids.csv", questionnaireName)
-				humanFileName := fmt.Sprintf("%s_names.csv", questionnaireName)
-
-				// Build rows for CSV.
-				var rows [][]string
-				for _, rec := range recs {
-					baseRow := []string{
-						rec.GetString("id"),
-						rec.GetString("user"),
-						rec.GetString("started"),
-						rec.GetString("date"),
-						rec.GetString("created"),
-						rec.GetString("updated"),
-					}
-					var expandedValues []string
-					ansStr := rec.GetString("answers")
-					var ansMap map[string]interface{}
-					if err := json.Unmarshal([]byte(ansStr), &ansMap); err != nil {
-						ansMap = map[string]interface{}{}
-					}
-					// For each question in order, expand the answer.
-					for _, qKey := range questionIDs {
-						if qi, ok := questionInfoMap[qKey]; ok && qi.Type == "multipleChoice" && len(qi.Options) > 0 {
-							// Missing and empty answers are not negative responses.
-							if answerexport.MissingAnswer(ansMap[qKey]) {
-								expandedValues = append(expandedValues, make([]string, len(qi.Options))...)
-								continue
-							}
-							// Parse the stored answer into a slice of strings.
-							var selectedAnswers []string
-							if rawVal, exists := ansMap[qKey]; exists {
-								switch v := rawVal.(type) {
-								case []interface{}:
-									for _, item := range v {
-										selectedAnswers = append(selectedAnswers, fmt.Sprintf("%v", item))
-									}
-								default:
-									selectedAnswers = append(selectedAnswers, fmt.Sprintf("%v", rawVal))
-								}
-							}
-							// For each option in the question, check if any selected answer matches (using compareOptionValues).
-							for _, opt := range qi.Options {
-								// If option text contains "{AMOUNT}", extract the numeric value.
-								if strings.Contains(opt, "{AMOUNT}") {
-									var valueFound string = ""
-									for _, ansVal := range selectedAnswers {
-										if compareOptionValues(opt, ansVal) {
-											// Extract digits inside curly braces.
-											re := regexp.MustCompile(`\{(\d+)\}`)
-											matches := re.FindStringSubmatch(ansVal)
-											if len(matches) > 1 {
-												valueFound = matches[1]
-											}
-											break
-										}
-									}
-									if valueFound != "" {
-										expandedValues = append(expandedValues, valueFound)
-									} else {
-										expandedValues = append(expandedValues, "0")
-									}
-								} else {
-									// For non-placeholder options, output "1" if matched, "0" otherwise.
-									matched := false
-									for _, ansVal := range selectedAnswers {
-										if compareOptionValues(opt, ansVal) {
-											matched = true
-											break
-										}
-									}
-									if matched {
-										expandedValues = append(expandedValues, "1")
-									} else {
-										expandedValues = append(expandedValues, "0")
-									}
-								}
-							}
-						} else {
-							// For non-multipleChoice questions.
-							if val, exists := ansMap[qKey]; exists {
-								expandedValues = append(expandedValues, fmt.Sprintf("%v", val))
-							} else {
-								expandedValues = append(expandedValues, "")
-							}
-						}
-					}
-					fullRow := append(baseRow, expandedValues...)
-					rows = append(rows, fullRow)
-				}
-
-				// Helper: write a CSV file into the zip.
-				writeCSV := func(fileName string, headers []string, rows [][]string) error {
-					fileWriter, err := zipWriter.Create(fileName)
-					if err != nil {
-						return err
-					}
-					csvWriter := csv.NewWriter(fileWriter)
-					if err := csvWriter.Write(headers); err != nil {
-						return err
-					}
-					for _, row := range rows {
-						if err := csvWriter.Write(row); err != nil {
-							return err
-						}
-					}
-					csvWriter.Flush()
-					return csvWriter.Error()
-				}
-
-				if err := writeCSV(idFileName, idHeaders, rows); err != nil {
-					return err
-				}
-				if err := writeCSV(humanFileName, humanHeaders, rows); err != nil {
-					return err
-				}
-			}
-
-			lookupFileName := "question_lookup.csv"
-			fileWriter, err := zipWriter.Create(lookupFileName)
-			if err != nil {
-				return err
-			}
-			csvWriter := csv.NewWriter(fileWriter)
-			// Write header row.
-			if err := csvWriter.Write([]string{"question_id", "question_name"}); err != nil {
-				return err
-			}
-			// Sort keys for a consistent order.
-			var questionIDs []string
-			for id := range questionInfoMap {
-				questionIDs = append(questionIDs, id)
-			}
-			sort.Strings(questionIDs)
-			for _, id := range questionIDs {
-				row := []string{id, questionInfoMap[id].Name}
-				if err := csvWriter.Write(row); err != nil {
-					return err
-				}
-			}
-			csvWriter.Flush()
-			if err := csvWriter.Error(); err != nil {
-				return err
-			}
-
-			if err := zipWriter.Close(); err != nil {
-				return err
-			}
-			e.Response.Header().Set("Content-Type", "application/zip")
-			e.Response.Header().Set("Content-Disposition", "attachment; filename=data_export.zip")
-			e.Response.WriteHeader(200)
-			_, err = e.Response.Write(buf.Bytes())
-			return err
-		})
+		se.Router.GET("/data-export/{id}", answerexport.Download)
 
 		se.Router.POST("/otp-create", otpCreateHandler(sendText))
 
@@ -939,14 +610,15 @@ func main() {
 				app.Logger().Info("Follow-up reminders accepted", "count", sent)
 			}
 		})
-		followupScheduler.Start()
+		if os.Getenv("DISABLE_REMINDERS") != "true" {
+			followupScheduler.Start()
+			scheduler.Start()
+		}
 		app.OnTerminate().BindFunc(func(e *core.TerminateEvent) error {
 			followupScheduler.Stop()
 			scheduler.Stop()
 			return e.Next()
 		})
-		scheduler.Start()
-
 		return se.Next()
 	})
 

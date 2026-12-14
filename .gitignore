@@ -7,3 +7,10 @@ __pycache__/
 *.pyc
 content/resources/generated/review-report.json
 content/resources/generated/review-report.md
+
+# Local participant-level analysis export
+/data/data_export_spss.zip
+
+# Participant-level exports and local review output
+/data/
+/output/

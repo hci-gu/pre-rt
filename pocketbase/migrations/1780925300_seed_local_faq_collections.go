@@ -3,6 +3,7 @@ package migrations
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"github.com/pocketbase/pocketbase/core"
 	m "github.com/pocketbase/pocketbase/migrations"
@@ -15,7 +16,11 @@ func init() {
 			return err
 		}
 
-		if err := collection.Fields.AddMarshaledJSONAt(5, []byte(`{
+		if existing := collection.Fields.GetByName("sort"); existing != nil {
+			if _, ok := existing.(*core.NumberField); !ok {
+				return fmt.Errorf("resourceCollection.sort must be a number field")
+			}
+		} else if err := collection.Fields.AddMarshaledJSONAt(5, []byte(`{
 			"hidden": false,
 			"id": "number1780925300",
 			"max": null,

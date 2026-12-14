@@ -18,13 +18,17 @@ spec:
                       claimName: pre-rt-pv-claim
             containers:
                 - name: pre-rt-api
-                  image: 'registry.k8s.gu.se/appademin/pre-rt-api:0.4.0'
+                  image: 'registry.k8s.gu.se/appademin/pre-rt-api@sha256:a64d20d22a084cc6f40eb3319212e2582d219c8bb08afa6002df8f64c2ad0f6f'
                   imagePullPolicy: Always
                   ports:
                       - containerPort: 8080
                         name: web
                         protocol: TCP
                   env:
+                    - name: WEB_URL
+                      value: https://pre-rt.prod.appadem.in
+                    - name: API_URL
+                      value: https://pre-rt-api.prod.appadem.in
                     - name: ELKS_API_USERNAME
                       valueFrom:
                         secretKeyRef:
