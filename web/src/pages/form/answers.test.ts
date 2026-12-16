@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Question, Questionnaire } from '@/state'
-import { answerError, matchesOption, prepareSubmission } from './answers'
+import { answerError, groupSkipped, matchesOption, prepareSubmission, updateChoices } from './answers'
 
 const q = (id: string, overrides: Partial<Question> = {}): Question => ({ id, text: id, type: 'singleChoice', required: false, followup: [], number: 0, ...overrides })
 const form = (questions: Question[], overrides: Partial<Questionnaire> = {}): Questionnaire => ({ id: 'baseline', name: 'Baseline', description: '', occurrence: 'once', dependency: [], questions, ...overrides })
@@ -45,4 +45,41 @@ describe('final active submission', () => {
     expect(answerError(q('pain', { type: 'painScale', required: true }), '0')).toBeUndefined()
     expect(answerError(q('comment', { type: 'text', required: true }), '')).toBeTruthy()
   })
+})
+
+describe('optional questionnaire answers', () => {
+  it('keeps both childbirth counts together and makes Nej exclusive in either direction', () => {
+    const birth = q('birth', { type: 'multipleChoice', options: {
+      value: ['Nej', 'Ja, {AMOUNT} vaginalt', 'Ja, {AMOUNT} med kejsarsnitt'],
+    } })
+    const vaginal = 'Ja, {2} vaginalt'
+    const caesarean = 'Ja, {1} med kejsarsnitt'
+    const first = updateChoices(birth, ['Nej'], vaginal, true)
+    const both = updateChoices(birth, first, caesarean, true)
+    expect(both).toEqual([vaginal, caesarean])
+    expect(answerError(birth, both)).toBeUndefined()
+    expect(updateChoices(birth, both, 'Nej', true)).toEqual(['Nej'])
+    expect(updateChoices(birth, ['Nej'], 'Nej', false)).toEqual([])
+    expect(answerError(birth, ['Nej', vaginal])).toBeTruthy()
+  })
+
+  it('lists only active unanswered optional questions in display order', () => {
+    const survey = form([
+      q('intro', { type: 'section' }), q('gate'),
+      q('hidden', { dependency: 'gate', dependencyValue: 'Ja' }),
+      q('notes', { type: 'text' }), q('score', { type: 'painScale' }),
+      q('choices', { type: 'multipleChoice' }), q('required', { required: true }),
+    ])
+    const result = prepareSubmission(survey, { gate: 'Nej', notes: ' ', score: 0, choices: [] })
+    expect(result.skipped.map(item => item.id)).toEqual(['notes', 'choices'])
+    expect(result.errors.map(item => item.id)).toEqual(['required'])
+  })
+})
+
+it('separates optional comments from direct free-text questions', () => {
+  const direct = q('when', { type: 'text', text: 'Hur länge sedan hände detta?' })
+  const comments = ['Fri kommentar', '<p>Egna kommentarer om sexuella besvär</p>',
+    'Här kan du skriva en fri kommentar om dina upplevelser'].map(text => q(text, { type: 'text', text }))
+  expect(groupSkipped([comments[0], direct, ...comments.slice(1)])).toEqual({ questions: [direct], comments })
+  expect(groupSkipped(comments)).toEqual({ questions: [], comments })
 })

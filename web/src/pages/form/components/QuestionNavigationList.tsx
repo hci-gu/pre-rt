@@ -22,7 +22,7 @@ import { QuestionnaireQuickExit } from '../questionnaire-safety'
 import { sectionContent } from '../section-content'
 import { answerError, emptyAnswer } from '../answers'
 
-const stripHtml = (html: string) => {
+export const stripHtml = (html: string) => {
   const text =
     new DOMParser()
       .parseFromString(html, 'text/html')

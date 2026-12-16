@@ -13,6 +13,17 @@ const optionTemplate = (value: string) => value
 export const matchesOption = (answer: unknown, option: string) => typeof answer === 'string' &&
   optionTemplate(answer) === optionTemplate(option)
 
+// Identify the childbirth options independently of question order and imported IDs.
+const isChildbirth = (question: Question) => question.type === 'multipleChoice' &&
+  question.options?.value.some(option => option.includes('med kejsarsnitt'))
+
+export function updateChoices(question: Question, selected: string[], value: string, checked: boolean) {
+  const others = selected.filter(item => !matchesOption(item, value))
+  if (!checked) return others
+  if (!isChildbirth(question)) return [...others, value]
+  return value === 'Nej' ? [value] : [...others.filter(item => item !== 'Nej'), value]
+}
+
 export function answerError(question: Question, value: unknown): string | undefined {
   if (question.type === 'section') return
   if (emptyAnswer(value)) return question.required ? 'Svara på frågan för att gå vidare.' : undefined
@@ -39,6 +50,9 @@ export function answerError(question: Question, value: unknown): string | undefi
     case 'singleChoice': {
       if (question.type === 'multipleChoice' ? !Array.isArray(value) : typeof value !== 'string') return 'Välj ett svar.'
       const values = Array.isArray(value) ? value : [value]
+      if (isChildbirth(question) && values.includes('Nej') && values.length > 1) {
+        return 'Välj antingen nej eller ett eller flera ja-alternativ.'
+      }
       for (const selected of values) {
         if (typeof selected !== 'string') return 'Välj ett giltigt svar.'
         const option = question.options?.value.find(option => matchesOption(selected, option))
@@ -80,5 +94,23 @@ export function prepareSubmission(questionnaire: Questionnaire, values: Record<s
     const message = answerError(question, answers[question.id])
     return message ? [{ id: question.id, index, message }] : []
   })
-  return { answers, errors }
+  const skipped = questions.filter(question =>
+    question.type !== 'section' && !question.required && emptyAnswer(answers[question.id])
+  )
+  return { answers, errors, skipped }
+}
+
+// Free-text fields also include direct questions. Only explicit comment prompts
+// in the Swedish questionnaires belong in the separate comments section.
+export function groupSkipped(skipped: Question[]) {
+  const questions: Question[] = []
+  const comments: Question[] = []
+  for (const question of skipped) {
+    if (question.type === 'text' && /\bkommentar(er)?\b/i.test(question.text)) {
+      comments.push(question)
+    } else {
+      questions.push(question)
+    }
+  }
+  return { questions, comments }
 }

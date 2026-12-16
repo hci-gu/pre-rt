@@ -10,7 +10,7 @@ import {
   useFormContext,
 } from 'react-hook-form'
 
-import { matchesOption as compareOptionValues } from '../answers'
+import { matchesOption as compareOptionValues, updateChoices } from '../answers'
 
 const chipClassName =
   'question-chip cursor-pointer rounded-xl bg-primary text-center font-bold text-foreground transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-card peer-disabled:cursor-not-allowed peer-disabled:opacity-40 peer-checked:bg-study-teal-dark peer-checked:text-white'
@@ -172,16 +172,7 @@ export default function Select({
           }
 
           if (question.type === 'multipleChoice') {
-            const newValue = checked
-              ? [
-                  ...selectedValues.filter(
-                    (val) => !compareOptionValues(val, value)
-                  ),
-                  value,
-                ]
-              : selectedValues.filter(
-                  (val) => !compareOptionValues(val, value)
-                )
+            const newValue = updateChoices(question, selectedValues, value, checked)
             if (question.options?.followup && !checked) {
               control.unregister(`${question.id}_${index}`)
             }

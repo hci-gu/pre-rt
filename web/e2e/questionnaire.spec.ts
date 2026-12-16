@@ -409,3 +409,44 @@ test.describe('questionnaire form', () => {
     })
   })
 })
+
+test('reviews skipped questions before allowing an incomplete submission', async ({ page }) => {
+  const questionnaire = mockQuestionnaire({
+    id: 'review',
+    name: 'Review',
+    questions: [
+      mockQuestion({ id: 'birth', text: 'Har du fött barn?', required: false, type: 'multipleChoice',
+        options: ['Nej', 'Ja, {AMOUNT} vaginalt', 'Ja, {AMOUNT} med kejsarsnitt'] }),
+      mockQuestion({ id: 'notes', text: 'Kommentar', required: false, type: 'text' }),
+    ],
+  })
+  const capture = await openMockQuestionnaire(page, questionnaire)
+  const next = page.getByTestId('questionnaire-next')
+  const submit = page.getByTestId('questionnaire-submit')
+  await next.click()
+  await next.click()
+  await submit.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('1 obesvarad fråga')
+  await expect(dialog).toContainText('Frivilliga kommentarer (1)')
+  expect(capture.submittedAnswer).toBeFalsy()
+  await dialog.getByRole('button', { name: /Har du fött barn/ }).click()
+  const choose = (index: number) => page.locator(`label[for="birth-option-${index}"]`).click()
+  await choose(0)
+  await choose(1)
+  await expect(page.locator('#birth-option-0')).not.toBeChecked()
+  await page.getByPlaceholder('0').first().fill('2')
+  await choose(2)
+  await page.getByPlaceholder('0').last().fill('1')
+  await expect(page.getByPlaceholder('0').first()).toHaveValue('2')
+  await choose(0)
+  await expect(page.locator('#birth-option-1')).not.toBeChecked()
+  await expect(page.locator('#birth-option-2')).not.toBeChecked()
+  await next.click()
+  await next.click()
+  await submit.click()
+  await expect(dialog).toContainText('Alla frågor är besvarade')
+  await expect(dialog).toContainText('Frivilliga kommentarer (1)')
+  await dialog.getByRole('button', { name: 'Skicka in', exact: true }).click()
+  await expect.poll(() => capture.submittedAnswer?.answers?.birth).toEqual(['Nej'])
+})

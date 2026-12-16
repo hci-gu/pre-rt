@@ -23,8 +23,8 @@ import {
   UpdateIcon,
 } from '@radix-ui/react-icons'
 import { useToast } from '@/hooks/use-toast'
-import useQuestions from './hooks/useQuestions'
-import { prepareSubmission } from './answers'
+import useQuestions, { buildQuestions } from './hooks/useQuestions'
+import { groupSkipped, prepareSubmission } from './answers'
 import { answeredUpTo, canProceedAtom, formPageAtom } from './state'
 import { questionnaireAnswered } from '@/utils'
 import useFormStateWithCache, {
@@ -34,7 +34,9 @@ import useFormStateWithCache, {
   SyncFormStateToLocalStorage,
   useScrollToLastAnsweredQuestion,
 } from './hooks/useFormState'
-import QuestionNavigationList from './components/QuestionNavigationList'
+import { Dialog, DialogClose, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import QuestionnaireDialogContent from './components/QuestionnaireDialogContent'
+import QuestionNavigationList, { stripHtml } from './components/QuestionNavigationList'
 import AdaptiveQuestionPanel from './components/AdaptiveQuestionPanel'
 import useVisualViewport from './hooks/useVisualViewport'
 import TreatmentEndForm from './components/TreatmentEndForm'
@@ -266,7 +268,29 @@ const LoadedForm = ({
     return draft ? draft.started ?? null : new Date().toISOString()
   })
   const [, setPage] = useAtom(formPageAtom)
-  const onSubmit = async (data: FieldValues) => {
+  const [skipped, setSkipped] = useState<Questionnaire['questions']>([])
+  const { questions: unanswered, comments } = groupSkipped(skipped)
+  const reviewList = (items: Questionnaire['questions'], comment = false) => (
+    <ul className="space-y-2">
+      {items.map(question => (
+        <li key={question.id}>
+          <DialogClose asChild>
+            <Button type="button" variant={comment ? 'outline' : 'default'}
+              className="h-auto w-full justify-start whitespace-normal rounded-xl px-4 py-3 text-left"
+              onClick={() => {
+                const questions = buildQuestions(questionnaire, form.getValues())
+                setPage(questions.findIndex(item => item.id === question.id))
+              }}>
+              <span className="mr-2 self-start font-bold">{question.number}.</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{stripHtml(question.text)}</span>
+            </Button>
+          </DialogClose>
+        </li>
+      ))}
+    </ul>
+  )
+
+  const onSubmit = async (data: FieldValues, confirmed = false) => {
     const submission = prepareSubmission(questionnaire, data)
     form.clearErrors()
     if (submission.errors.length) {
@@ -274,6 +298,11 @@ const LoadedForm = ({
       setPage(submission.errors[0].index)
       return
     }
+    if (!confirmed && submission.skipped.length) {
+      setSkipped(submission.skipped)
+      return
+    }
+    setSkipped([])
     setLoading(true)
     try {
       // get date from query params
@@ -300,6 +329,34 @@ const LoadedForm = ({
   return (
     <Form {...form}>
       <QuestionnaireSafetyProvider questionnaire={questionnaire}>
+      <Dialog open={skipped.length > 0} onOpenChange={open => { if (!open) setSkipped([]) }}>
+        <QuestionnaireDialogContent closeLabel="Stäng" leadingAction={<QuestionnaireQuickExit />}>
+          <div className="space-y-4">
+            <DialogTitle className="text-2xl font-black">
+              {unanswered.length === 0 ? 'Alla frågor är besvarade'
+                : unanswered.length === 1 ? '1 obesvarad fråga' : `${unanswered.length} obesvarade frågor`}
+            </DialogTitle>
+            <DialogDescription className="text-base text-foreground">
+              {unanswered.length
+                ? 'Välj en fråga för att gå tillbaka och svara. Du kan också skicka in utan att svara på allt.'
+                : 'Vill du lägga till en kommentar innan du skickar in? Det går bra att avstå.'}
+            </DialogDescription>
+            <div className="max-h-[45dvh] space-y-5 overflow-y-auto p-1">
+              {unanswered.length > 0 && reviewList(unanswered)}
+              {comments.length > 0 && (
+                <section className={unanswered.length ? 'border-t pt-4' : undefined}>
+                  <h3 className="mb-2 text-lg font-bold">Frivilliga kommentarer ({comments.length})</h3>
+                  {reviewList(comments, true)}
+                </section>
+              )}
+            </div>
+            <Button type="button" variant="outline" className="w-full" disabled={loading}
+              onClick={() => onSubmit(form.getValues(), true)}>
+              {unanswered.length ? 'Skicka in ändå' : 'Skicka in'}
+            </Button>
+          </div>
+        </QuestionnaireDialogContent>
+      </Dialog>
       <form
         className="questionnaire-shell bg-background text-foreground"
         onSubmit={(e) => e.preventDefault()}
