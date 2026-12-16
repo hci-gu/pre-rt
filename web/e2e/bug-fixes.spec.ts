@@ -42,6 +42,7 @@ test('cleared typed amounts stay empty and invalid age blocks advancement while 
   await expect(page.getByTestId('questionnaire-continue')).toBeEnabled()
   await page.getByTestId('questionnaire-continue').click(); await at(page, 2)
   await page.getByTestId('questionnaire-submit').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Skicka in ändå' }).click()
   await expect(page.getByRole('heading', { name: 'Tack för ditt svar!' })).toBeVisible()
 })
 
